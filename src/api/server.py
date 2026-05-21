@@ -7,8 +7,9 @@ from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
+from .artifacts import router as artifact_router
+from .middleware import AuthMiddleware, LoggingMiddleware, RateLimitMiddleware
 from .routes import router
-from .middleware import AuthMiddleware, RateLimitMiddleware, LoggingMiddleware
 
 
 def create_app(config: Dict = None) -> FastAPI:
@@ -35,6 +36,7 @@ def create_app(config: Dict = None) -> FastAPI:
     app.add_middleware(LoggingMiddleware)
 
     app.include_router(router, prefix="/api/v2")
+    app.include_router(artifact_router, prefix="/api/v2")
 
     @app.get("/health")
     async def health():
